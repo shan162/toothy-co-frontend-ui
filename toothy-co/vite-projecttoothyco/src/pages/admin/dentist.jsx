@@ -1,158 +1,220 @@
 // src/pages/admin/dentist.jsx
-import React, { useState } from "react";
-import { Card, CardBody } from "../../components/Card";
-import { Button, Input, Select } from "../../components/Controls";
-import StatusPill from "../../components/StatusPill";
-import { Plus } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { Search, Plus, Pencil, Trash2, ChevronDown } from "lucide-react";
 
-function AvailabilityDots({ dots }) {
+const WEEK = ["S", "M", "T", "W", "T", "F", "S"];
+
+function AvailabilityWeek({ active = [false, false, false, true, true, true, false] }) {
   return (
-    <div className="flex items-center gap-1.5">
-      {dots.map((on, i) => (
-        <span
-          key={i}
-          className={`h-3 w-3 rounded-full border ${
-            on
-              ? "bg-[#6D28D9] border-[#6D28D9]"
-              : "bg-white border-[#E3D8FA]"
-          }`}
-        />
-      ))}
+    <div className="flex items-center gap-2">
+      {WEEK.map((d, i) => {
+        const on = !!active[i];
+        return (
+          <span
+            key={`${d}-${i}`}
+            className={[
+              "h-6 w-6 rounded-full grid place-items-center text-[11px] font-semibold",
+              on
+                ? "bg-[#6D28D9] text-white"
+                : "bg-[#E9E9EE] text-[#7B7B8A]",
+            ].join(" ")}
+          >
+            {d}
+          </span>
+        );
+      })}
     </div>
   );
 }
 
+function StatusText({ status }) {
+  const cls =
+    status === "AVAILABLE"
+      ? "text-emerald-500"
+      : status === "FULLY BOOKED"
+      ? "text-rose-500"
+      : "text-gray-300";
+
+  return <span className={`font-semibold text-xs ${cls}`}>{status}</span>;
+}
+
 export default function Dentist() {
-  const [search, setSearch] = useState("");
+  const [q, setQ] = useState("");
   const [sort, setSort] = useState("name");
 
-  const dentists = [
-    {
-      name: "Mr. Zach S. Del Rosario",
-      contact: "zach@email.com",
-      availability: [1, 1, 0, 1, 1, 0],
-      status: "AVAILABLE",
-    },
-    {
-      name: "Shane Cordero",
-      contact: "shane@email.com",
-      availability: [1, 0, 0, 1, 0, 0],
-      status: "AVAILABLE",
-    },
-    {
-      name: "Veral Sanda",
-      contact: "veral@email.com",
-      availability: [1, 0, 1, 0, 1, 0],
-      status: "UNAVAILABLE",
-    },
-    {
-      name: "Kendall Dela",
-      contact: "kendall@email.com",
-      availability: [1, 1, 1, 1, 1, 1],
-      status: "FULLY BOOKED",
-    },
-  ];
+  const rows = useMemo(
+    () => [
+      {
+        name: "Maribeth S. Del Rosario",
+        phone: "09194197551",
+        email: "maribethdelrosario@gmail.com",
+        availability: [false, false, false, true, true, true, true],
+        status: "AVAILABLE",
+      },
+      {
+        name: "Sharon Cuneta",
+        phone: "09194197551",
+        email: "Sharon_Cuneta@gmail.com",
+        availability: [false, true, false, true, true, true, false],
+        status: "FULLY BOOKED",
+      },
+      {
+        name: "Joseph Rizal",
+        phone: "09194197551",
+        email: "jrizal@gmail.com",
+        availability: [false, true, true, true, true, true, false],
+        status: "AVAILABLE",
+      },
+      {
+        name: "Tandang Sora",
+        phone: "09194197551",
+        email: "TandangSora@gmail.com",
+        availability: [true, false, false, false, false, false, true],
+        status: "AVAILABLE",
+      },
+      {
+        name: "Viceral Ganda",
+        phone: "09194197551",
+        email: "ViceGanda@gmail.com",
+        availability: [true, false, false, false, false, false, true],
+        status: "UNAVAILABLE",
+      },
+      {
+        name: "Batang Sora",
+        phone: "09194197551",
+        email: "youngSora@gmail.com",
+        availability: [false, false, false, true, true, true, true],
+        status: "UNAVAILABLE",
+      },
+      {
+        name: "Lorelei Diaz",
+        phone: "09194197551",
+        email: "LoreleiDiaz@gmail.com",
+        availability: [false, true, false, true, true, true, false],
+        status: "FULLY BOOKED",
+      },
+    ],
+    []
+  );
 
-  const filtered = dentists
-    .filter((d) =>
-      d.name.toLowerCase().includes(search.toLowerCase())
-    )
-    .sort((a, b) =>
-      sort === "name"
-        ? a.name.localeCompare(b.name)
-        : a.status.localeCompare(b.status)
-    );
+  const filtered = rows
+    .filter((r) => r.name.toLowerCase().includes(q.toLowerCase()))
+    .sort((a, b) => {
+      if (sort === "status") return a.status.localeCompare(b.status);
+      return a.name.localeCompare(b.name);
+    });
 
   return (
-    <div>
-      {/* Page header */}
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-2xl font-semibold text-[#2A1846]">
-          Dentists
-        </h2>
+    <div className="relative">
+      {/* Title */}
+      <h2 className="text-2xl font-semibold text-[#2A1846] mb-4">Dentists</h2>
 
-        <Button>
-          <Plus className="h-4 w-4" />
-          Add
-        </Button>
-      </div>
+      {/* Search row (matches screenshot) */}
+      <div className="flex items-center gap-3 mb-4">
+        <div className="flex-1 relative">
+          <Search className="h-4 w-4 text-[#A59BB7] absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search Dentist"
+            className="w-full h-10 pl-9 pr-3 rounded-full border border-[#E3D8FA] bg-white outline-none focus:ring-2 focus:ring-[#E3D8FA]"
+          />
+        </div>
 
-      {/* Filters */}
-      <div className="flex flex-wrap items-end gap-3 mb-4">
-        <Input
-          placeholder="Search Dentist"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-full md:w-[360px]"
-        />
+        <div className="relative">
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            className="h-10 w-40 rounded-full border border-[#E3D8FA] bg-white px-4 pr-10 text-sm outline-none appearance-none"
+          >
+            <option value="name">Sort</option>
+            <option value="name">Name</option>
+            <option value="status">Status</option>
+          </select>
+          <ChevronDown className="h-4 w-4 text-[#6B5A86] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        </div>
 
-        <Select
-          label="Sort"
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-          className="w-[180px]"
-        >
-          <option value="name">Name</option>
-          <option value="status">Status</option>
-        </Select>
+        <button className="h-10 px-5 rounded-full bg-[#4C1678] text-white text-sm font-semibold hover:opacity-95">
+          Search
+        </button>
       </div>
 
       {/* Table */}
-      <Card>
-        <CardBody className="pt-5">
-          <div className="overflow-auto rounded-2xl border border-[#E3D8FA] bg-white/60">
-            <table className="min-w-[900px] w-full text-sm">
-              <thead className="text-xs text-[#5B4B74]">
-                <tr className="border-b border-[#E3D8FA]">
-                  <th className="text-left px-4 py-3">NAME</th>
-                  <th className="text-left px-4 py-3">CONTACT</th>
-                  <th className="text-left px-4 py-3">AVAILABILITY</th>
-                  <th className="text-left px-4 py-3">STATUS</th>
-                  <th className="text-left px-4 py-3">ACTIONS</th>
-                </tr>
-              </thead>
+      <div className="rounded-2xl border border-[#E3D8FA] overflow-hidden bg-white">
+        <div className="overflow-auto">
+          <table className="min-w-[980px] w-full text-sm">
+            <thead>
+              <tr className="bg-[#4C1678] text-white text-[11px]">
+                <th className="text-left px-4 py-3 w-[280px]">NAME</th>
+                <th className="text-left px-4 py-3 w-[320px]">CONTACT</th>
+                <th className="text-left px-4 py-3 w-[260px]">AVAILABILITY</th>
+                <th className="text-left px-4 py-3 w-[140px]">STATUS</th>
+                <th className="text-left px-4 py-3 w-[90px]"></th>
+              </tr>
+            </thead>
 
-              <tbody>
-                {filtered.map((d) => (
-                  <tr
-                    key={d.name}
-                    className="border-b last:border-b-0 border-[#EDE6FA]"
-                  >
-                    <td className="px-4 py-3 font-medium text-[#2A1846]">
-                      {d.name}
-                    </td>
-                    <td className="px-4 py-3 text-[#5B4B74]">
-                      {d.contact}
-                    </td>
-                    <td className="px-4 py-3">
-                      <AvailabilityDots dots={d.availability} />
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusPill status={d.status} />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <Button
-                          variant="secondary"
-                          className="px-3 py-2"
-                        >
-                          Edit
-                        </Button>
-                        <Button
-                          variant="danger"
-                          className="px-3 py-2"
-                        >
-                          Remove
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </CardBody>
-      </Card>
+            <tbody>
+              {filtered.map((r) => (
+                <tr key={r.name} className="border-t border-[#F0EAFB]">
+                  {/* name (with small edit icon like screenshot) */}
+                  <td className="px-4 py-3 text-[#2A1846]">
+                    <div className="flex items-center gap-2">
+                      <Pencil className="h-4 w-4 text-[#B7A8D3]" />
+                      <span className="text-sm">{r.name}</span>
+                    </div>
+                  </td>
+
+                  {/* contact */}
+                  <td className="px-4 py-3">
+                    <div className="text-xs text-[#4C1678] font-semibold">{r.phone}</div>
+                    <div className="text-xs text-[#2A1846] underline decoration-[#D7C8F3]">
+                      {r.email}
+                    </div>
+                  </td>
+
+                  {/* availability */}
+                  <td className="px-4 py-3">
+                    <AvailabilityWeek active={r.availability} />
+                  </td>
+
+                  {/* status */}
+                  <td className="px-4 py-3">
+                    <StatusText status={r.status} />
+                  </td>
+
+                  {/* actions column (trash icon like screenshot) */}
+                  <td className="px-4 py-3">
+                    <button
+                      className="h-8 w-8 rounded-full grid place-items-center hover:bg-[#F7F3FF]"
+                      onClick={() => alert("Delete (UI only)")}
+                      title="Delete"
+                    >
+                      <Trash2 className="h-4 w-4 text-[#4C1678]" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+
+              {filtered.length === 0 && (
+                <tr>
+                  <td className="px-4 py-8 text-sm text-[#6B5A86]" colSpan={5}>
+                    No dentists found.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Floating + button (bottom-right like screenshot) */}
+      <button
+        onClick={() => alert("Add dentist (UI only)")}
+        className="fixed bottom-8 right-8 h-12 w-12 rounded-full bg-[#6D28D9] text-white shadow-lg grid place-items-center hover:opacity-95"
+        title="Add Dentist"
+      >
+        <Plus className="h-5 w-5" />
+      </button>
     </div>
   );
 }
